@@ -401,10 +401,15 @@ function Explorar() {
             </h2>
             <p className="mx-auto mt-4 max-w-md text-muted-foreground">
               {track === "bandas"
-                ? "Mientras tanto, empieza a tocar con un profe o encuentra un sitio para ensayar."
+                ? "Estamos preparando el match de bandas: te propondremos músicos de tu nivel, con tus gustos y cerca de ti. Completa tu perfil (instrumento, nivel, estilos, zona y horarios) y serás de los primeros en recibir propuestas. Mientras tanto, empieza con un profe."
                 : "Prueba con otra zona o amplía tu búsqueda."}
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
+              {track === "bandas" && (
+                <Button asChild variant="primary">
+                  <Link to="/perfil">Completa tu perfil</Link>
+                </Button>
+              )}
               {track !== "bandas" && (
                 <Button variant="secondary" onClick={clear}>
                   Borrar filtros
