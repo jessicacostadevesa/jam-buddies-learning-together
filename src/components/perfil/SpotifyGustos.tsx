@@ -168,7 +168,7 @@ export function SpotifyGustos({ uid }: { uid: string }) {
   return (
     <section className="border-y border-dotted py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="flex items-center gap-2 text-xl font-bold">
+        <h2 className="flex items-center gap-2 text-2xl">
           <Music2 className="h-5 w-5 text-foreground" /> Tu música de Spotify
         </h2>
         <span className="text-sm text-muted-foreground">
@@ -181,7 +181,7 @@ export function SpotifyGustos({ uid }: { uid: string }) {
         </p>
       )}
 
-      <h3 className="mt-4 text-sm font-bold">Artistas que te gustan</h3>
+      <h3 className="mt-4 font-sans text-sm font-semibold">Artistas que te gustan</h3>
       <ul className="mt-2 grid gap-2 sm:grid-cols-2">
         {data.artistas.map((a) => (
           <li
@@ -212,7 +212,7 @@ export function SpotifyGustos({ uid }: { uid: string }) {
         <p className="mt-2 text-sm text-muted-foreground">Sin artistas seleccionados.</p>
       )}
 
-      <h3 className="mt-5 text-sm font-bold">Tus listas</h3>
+      <h3 className="mt-5 font-sans text-sm font-semibold">Tus listas</h3>
       <ul className="mt-2 grid gap-2 sm:grid-cols-2">
         {data.playlists.map((p) => (
           <li
@@ -267,7 +267,7 @@ export function SpotifyGustos({ uid }: { uid: string }) {
               Solo guardaremos lo que marques. Tus escuchas no se guardan.
             </DialogDescription>
           </DialogHeader>
-          <h3 className="font-bold">Artistas</h3>
+          <h3 className="font-sans font-semibold">Artistas</h3>
           {candidatos.length === 0 && (
             <p className="text-sm">Spotify aún no tiene artistas escuchados para mostrar.</p>
           )}
@@ -288,7 +288,7 @@ export function SpotifyGustos({ uid }: { uid: string }) {
               {a.nombre}
             </label>
           ))}
-          <h3 className="mt-3 font-bold">Listas</h3>
+          <h3 className="mt-3 font-sans font-semibold">Listas</h3>
           {listas.length === 0 && (
             <p className="text-sm">No hemos encontrado listas en tu Spotify.</p>
           )}

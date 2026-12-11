@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cancelarReserva, pagarReserva, responderReserva } from "@/lib/reservas.functions";
 import { ESTADO_LABEL, puedePagar, type EstadoReserva } from "@/lib/reservas";
+import { AVISO_PAGO } from "@/lib/espacio";
 import { getStripe, getStripeEnvironment } from "@/lib/stripe";
 
 const reservasQuery = queryOptions({
@@ -111,9 +112,7 @@ function ReservasPage() {
         <div
           className={`flex items-center justify-center gap-3 px-5 py-6 text-foreground sm:w-32 sm:shrink-0 sm:flex-col ${r.tipo === "clase" ? "bg-teacher" : "bg-venue"}`}
         >
-          <span className="text-xs font-bold">
-            {r.tipo === "clase" ? "A1 · CLASE" : "B2 · ENSAYO"}
-          </span>
+          <span className="text-xs font-bold">{r.tipo === "clase" ? "CLASE" : "ENSAYO"}</span>
           <span className="font-display text-4xl">{new Date(r.inicio).getDate()}</span>
           <span className="text-sm font-semibold">
             {new Date(r.inicio).toLocaleDateString("es-ES", { month: "short" })}
@@ -122,7 +121,7 @@ function ReservasPage() {
         <div className="min-w-0 flex-1 border-dashed border-dotted p-5 sm:border-l">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h3 className="font-bold">
+              <h3 className="text-xl">
                 {r.tipo === "clase" ? "Clase" : "Ensayo"} ·{" "}
                 {comoAnfitrion ? r.alumno_nombre : r.anfitrion_nombre}
               </h3>
@@ -146,6 +145,11 @@ function ReservasPage() {
             </div>
           </div>
           {r.mensaje && <p className="mt-3 text-sm">“{r.mensaje}”</p>}
+          {estado === "pendiente_pago" && !comoAnfitrion && (
+            <p role="note" className="mt-3 rounded-[14px] bg-band-tint px-3 py-2 text-sm">
+              ⚠️ {AVISO_PAGO}
+            </p>
+          )}
           {r.motivo_rechazo && (
             <p className="mt-2 text-sm text-muted-foreground">Motivo: {r.motivo_rechazo}</p>
           )}
@@ -204,7 +208,7 @@ function ReservasPage() {
       <PaymentTestModeBanner />
       <SiteHeader />
       <main className="mx-auto max-w-4xl px-5 py-10">
-        <h1 className="text-4xl font-extrabold">Mis reservas</h1>
+        <h1 className="text-4xl md:text-5xl">Mis reservas</h1>
         {pago && (
           <p className="mt-4 rounded-md border border-border bg-accent p-3 text-sm font-semibold">
             ¡Pago recibido! Tu reserva se confirma en unos segundos.

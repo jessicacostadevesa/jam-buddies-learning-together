@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowUpRight, BadgeCheck, CalendarClock, MapPin, Music2, Sparkles } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
+import { Bienvenida } from "@/components/Bienvenida";
 import { CassetteLogo, CassetteStripes, TrackCode } from "@/components/Cassette";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,8 +49,8 @@ const pasos = [
   },
   {
     titulo: "Encuentra tu banda",
-    texto: "Te sugeriremos músicos de tu nivel, con tus gustos y cerca de ti.",
-    pronto: true,
+    texto:
+      "Únete a una banda que busca lo que tú tocas o crea la tuya. Si os aceptáis, os pasamos el contacto.",
   },
   {
     titulo: "Ensaya y estrénate",
@@ -72,7 +73,7 @@ const preguntas = [
   },
   {
     q: "¿Y si no conozco a nadie para montar una banda?",
-    a: "Para eso estamos. Completa tu perfil con tu nivel, tus gustos y tu zona: con esos datos te propondremos músicos compatibles en cuanto el match de bandas esté listo.",
+    a: "Para eso estamos. En Explorar → Bandas ves las bandas que buscan músicos, con su estilo, nivel, zona y horarios. Pide unirte o crea tu propia banda: cuando ambas partes aceptáis, os pasamos el contacto.",
   },
 ];
 
@@ -83,6 +84,7 @@ function Index() {
   return (
     <div>
       <SiteHeader />
+      <Bienvenida />
       <main>
         {/* 1. Qué es y para quién */}
         <section className="page-width pt-6 md:pt-14">
@@ -172,28 +174,23 @@ function Index() {
         </section>
 
         {/* 2. Cómo funciona */}
-        <section className="page-width py-14">
+        <section id="como-funciona" className="scroll-mt-6 page-width py-14">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-3xl md:text-4xl">Cómo funciona</h2>
-              <p className="mt-3 max-w-2xl text-muted-foreground">
+              <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
                 Un solo perfil te acompaña desde tu primera clase hasta tu primer concierto.
               </p>
             </div>
-            <span className="text-xs font-semibold text-muted-foreground">
-              DE LA PRIMERA CLASE AL PRIMER BOLO
-            </span>
+            <Button asChild variant="secondary">
+              <Link to="/como-funciona">Ver cómo funciona en detalle →</Link>
+            </Button>
           </div>
           <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {pasos.map((p, i) => (
               <li key={p.titulo} className="rounded-[24px] bg-card p-6 shadow-cassette">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-display text-4xl text-primary">0{i + 1}</span>
-                  {p.pronto && (
-                    <span className="rounded-full bg-band-tint px-3 py-1 text-xs font-semibold">
-                      Muy pronto
-                    </span>
-                  )}
                 </div>
                 <h3 className="mt-3 text-xl">{p.titulo}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.texto}</p>
@@ -202,18 +199,18 @@ function Index() {
           </ol>
         </section>
 
-        {/* 3. Match de bandas */}
-        <section className="bg-band-tint py-14">
+        {/* 3. Bandas */}
+        <section id="bandas" className="scroll-mt-6 bg-band-tint py-14">
           <div className="page-width grid items-center gap-10 md:grid-cols-[1fr_1fr]">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full bg-background px-3 py-1 text-xs font-bold">
                 <Sparkles className="h-4 w-4" />
-                MUY PRONTO
+                SIN PAGOS · CONTACTO DIRECTO
               </span>
               <h2 className="mt-4 text-3xl md:text-4xl">Encuentra tu banda</h2>
               <p className="mt-4 max-w-lg text-lg leading-relaxed">
-                Cuando empiezas, no conoces a nadie con quien tocar. Te sugeriremos músicos y bandas
-                abiertas que buscan justo lo que tú tocas.
+                Cuando empiezas, no conoces a nadie con quien tocar. Aquí ves bandas que buscan
+                justo lo que tú tocas, o creas la tuya y encuentras a tu gente.
               </p>
               <ul className="mt-5 space-y-2 text-muted-foreground">
                 <li>· Mismo nivel real, para que nadie se aburra ni se agobie.</li>
@@ -221,18 +218,22 @@ function Index() {
                 <li>· Zona y horarios compatibles para poder ensayar.</li>
               </ul>
               <p className="mt-5 max-w-lg text-sm text-muted-foreground">
-                Completa tu perfil ahora y serás de los primeros en recibir propuestas cuando el
-                match esté listo.
+                Pides unirte, la banda acepta y se abre un chat entre vosotros para quedar.
               </p>
-              <Button asChild variant="primary" size="lg" className="mt-6">
-                <Link to="/auth" search={{ rol: "alumno" }}>
-                  Completa tu perfil
-                </Link>
-              </Button>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button asChild variant="primary" size="lg">
+                  <Link to="/explorar" search={{ pista: "bandas", instrumento: "", donde: "" }}>
+                    Ver bandas
+                  </Link>
+                </Button>
+                <Button asChild variant="secondary" size="lg">
+                  <Link to="/crear-banda">Crear mi banda</Link>
+                </Button>
+              </div>
             </div>
             <div className="mx-auto w-full max-w-md rotate-[-2deg] overflow-hidden rounded-[24px] bg-card shadow-cassette">
               <div className="flex items-center justify-between bg-band px-6 py-3">
-                <span className="text-xs font-bold uppercase">B1 · Ejemplo de búsqueda</span>
+                <span className="text-xs font-bold uppercase">Ejemplo de búsqueda</span>
                 <CassetteLogo className="h-7 w-10" />
               </div>
               <CassetteStripes />
@@ -324,7 +325,7 @@ function Index() {
         </section>
 
         {/* 6. Preguntas frecuentes */}
-        <section className="page-width border-t border-dotted py-14">
+        <section id="preguntas" className="scroll-mt-6 page-width border-t border-dotted py-14">
           <h2 className="text-3xl md:text-4xl">Preguntas frecuentes</h2>
           <Accordion type="single" collapsible className="mt-6 max-w-3xl">
             {preguntas.map((p) => (
@@ -341,7 +342,7 @@ function Index() {
         {/* 7. Para profes, escuelas y locales */}
         <section className="bg-muted py-12">
           <div className="page-width">
-            <h2 className="text-2xl md:text-3xl">¿Enseñas música o tienes un local?</h2>
+            <h2 className="text-3xl md:text-4xl">¿Enseñas música o tienes un local?</h2>
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               <Link
                 to="/para-profes"

@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { CalendarPlus } from "lucide-react";
@@ -18,6 +17,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { CamposAlta, altaVacia, crearCuentaAlumno } from "@/components/AltaRapida";
+import { nuevaReserva, useModoEjemplo } from "@/lib/espacio";
 
 export function ReservarDialog({
   anfitrionId,
@@ -31,12 +32,15 @@ export function ReservarDialog({
   tipo: "clase" | "ensayo";
 }) {
   const solicitar = useServerFn(solicitarReserva);
+  const persona = useModoEjemplo();
   const [open, setOpen] = useState(false);
   const [fecha, setFecha] = useState("");
   const [hora, setHora] = useState("18:00");
   const [horas, setHoras] = useState(1);
   const [mensaje, setMensaje] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [alta, setAlta] = useState(altaVacia);
+  const qc = useQueryClient();
   const { data: session } = useQuery({
     queryKey: ["header-session"],
     queryFn: async () => (await supabase.auth.getSession()).data.session,
@@ -51,7 +55,41 @@ export function ReservarDialog({
       toast.error("Elige un día");
       return;
     }
+    if (persona) {
+      if (persona.rol === "local") {
+        toast.info("Los ensayos se reservan desde una cuenta de músico.");
+        return;
+      }
+      nuevaReserva(persona.id, {
+        tipo,
+        con: nombre,
+        conId: anfitrionId,
+        detalle: tipo === "ensayo" ? "Ensayo · Sala A" : "Clase",
+        inicio: new Date(`${fecha}T${hora}`).toISOString(),
+        horas,
+        importe: Number(precio) * horas,
+        ...(mensaje.trim() ? { mensaje: mensaje.trim() } : {}),
+      });
+      toast.success("Petición enviada (ejemplo). La verás en Mi espacio.");
+      setOpen(false);
+      return;
+    }
+    if (anfitrionId.startsWith("demo-")) {
+      toast.info("Este es un local de ejemplo: con un local real, tu petición se enviaría ahora.");
+      return;
+    }
     setEnviando(true);
+    if (!session) {
+      const r = await crearCuentaAlumno(alta);
+      if (r.estado !== "ok") {
+        setEnviando(false);
+        if (r.estado === "error") toast.error(r.mensaje);
+        else
+          toast.info(`Te hemos enviado un enlace a ${alta.email}. Confírmalo y vuelve a reservar.`);
+        return;
+      }
+      await qc.invalidateQueries();
+    }
     const res = await solicitar({
       data: {
         anfitrion: anfitrionId,
@@ -65,7 +103,9 @@ export function ReservarDialog({
       toast.error(res.error);
       return;
     }
-    toast.success("Petición enviada. Pagarás cuando te la acepten.");
+    toast.success(
+      "Petición enviada. Cuando te la acepten, paga cuanto antes: el hueco es para quien paga primero.",
+    );
     setOpen(false);
   }
 
@@ -86,14 +126,7 @@ export function ReservarDialog({
             fecha.
           </DialogDescription>
         </DialogHeader>
-        {!session ? (
-          <p className="text-sm">
-            Para reservar necesitas una cuenta de alumno.{" "}
-            <Link to="/auth" className="font-semibold underline">
-              Entrar
-            </Link>
-          </p>
-        ) : (
+        {
           <form onSubmit={enviar} className="space-y-4">
             <div className="grid grid-cols-3 gap-3">
               <div className="col-span-2">
@@ -138,6 +171,9 @@ export function ReservarDialog({
                 onChange={(e) => setMensaje(e.target.value)}
               />
             </div>
+            {!session && !persona && !anfitrionId.startsWith("demo-") && (
+              <CamposAlta datos={alta} onChange={setAlta} prefijo="ensayo" />
+            )}
             <div className="flex items-center justify-between">
               <span className="font-bold">
                 Total: {(Number(precio) * horas).toLocaleString("es-ES")}€
@@ -147,7 +183,7 @@ export function ReservarDialog({
               </Button>
             </div>
           </form>
-        )}
+        }
       </DialogContent>
     </Dialog>
   );

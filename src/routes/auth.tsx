@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { CassetteStripes, CassetteLogo } from "@/components/Cassette";
 import { SiteHeader } from "@/components/SiteHeader";
+import { EntrarComoEjemplo } from "@/components/ModoEjemplo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,9 +14,21 @@ import { useServerFn } from "@tanstack/react-start";
 import { adminAccess } from "@/lib/admin.functions";
 
 const roles = [
-  { id: "alumno", label: "A1 · Alumno" },
-  { id: "profesor", label: "A2 · Profe o escuela" },
-  { id: "local", label: "B2 · Local" },
+  {
+    id: "alumno",
+    label: "Quiero aprender a tocar",
+    desc: "Crearás tu perfil de músico para encontrar profe, escuela, banda y sitio donde ensayar.",
+  },
+  {
+    id: "profesor",
+    label: "Doy clases (profe o escuela)",
+    desc: "Crearás tu ficha de profe o escuela para que te encuentren alumnos y te pidan clase.",
+  },
+  {
+    id: "local",
+    label: "Tengo un local",
+    desc: "Crearás la ficha de tu local para salir en el mapa y recibir reservas de ensayo.",
+  },
 ] as const;
 type Rol = (typeof roles)[number]["id"];
 
@@ -57,7 +70,7 @@ function AuthPage() {
     e.preventDefault();
     setLoading(true);
     if (mode === "signup") {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: { emailRedirectTo: window.location.origin, data: { nombre, rol } },
@@ -65,6 +78,12 @@ function AuthPage() {
       setLoading(false);
       if (error) {
         toast.error(error.message);
+        return;
+      }
+      // Si la verificación por correo está desactivada, Supabase ya devuelve la sesión:
+      // entramos directamente. Si está activada, pedimos revisar el correo.
+      if (data.session) {
+        await goToAccount();
         return;
       }
       setSent(true);
@@ -96,19 +115,28 @@ function AuthPage() {
       <SiteHeader />
       <main className="page-width grid items-center gap-8 py-10 md:grid-cols-2 md:gap-14 md:py-14">
         <aside className="overflow-hidden rounded-[28px] bg-foreground text-background">
-          <div className="px-8 py-12">
+          <div className="px-8 py-10">
             <CassetteLogo className="h-12 w-20" />
-            <h2 className="mt-8 max-w-md text-4xl leading-tight md:text-5xl">
+            <h2 className="mt-6 max-w-md text-4xl leading-tight md:text-5xl">
               Tu primera canción empieza aquí
             </h2>
-            <p className="mt-6 text-lg">A tu ritmo. Con tu gente.</p>
+            <p className="mt-4 text-lg">A tu ritmo. Con tu gente.</p>
+            <div className="mt-8 border-t border-background/30 pt-6">
+              <p className="font-semibold">¿Solo quieres echar un vistazo?</p>
+              <p className="mt-1 text-sm opacity-80">
+                Entra como un perfil de ejemplo, sin registrarte, y mira cómo es tu espacio.
+              </p>
+              <div className="mt-4 text-foreground">
+                <EntrarComoEjemplo compacto />
+              </div>
+            </div>
           </div>
           <CassetteStripes />
         </aside>
         <div className="rounded-[24px] bg-card p-6 shadow-cassette md:p-8">
           {sent ? (
             <div className="text-center">
-              <h1 className="text-3xl font-extrabold">Revisa tu email</h1>
+              <h1 className="text-3xl">Revisa tu email</h1>
               <p className="mt-3 text-muted-foreground">
                 Te hemos enviado un enlace a {email} para confirmar tu cuenta.
               </p>
@@ -165,7 +193,7 @@ function AuthPage() {
                 {mode === "signup" && (
                   <>
                     <div>
-                      <Label>Soy…</Label>
+                      <Label>¿Qué te trae por aquí?</Label>
                       <div className="mt-2 grid grid-cols-3 gap-2">
                         {roles.map((r) => (
                           <Button
@@ -180,6 +208,9 @@ function AuthPage() {
                           </Button>
                         ))}
                       </div>
+                      <p className="mt-2 text-sm text-muted-foreground">
+                        {roles.find((r) => r.id === rol)?.desc}
+                      </p>
                     </div>
                     <div>
                       <Label htmlFor="nombre">Nombre</Label>
