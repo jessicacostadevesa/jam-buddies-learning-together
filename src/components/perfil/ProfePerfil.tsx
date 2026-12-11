@@ -256,7 +256,7 @@ export function ProfePerfil(b: Base) {
     refresh();
   }
   async function verArchivo(path: string) {
-    const { data: s } = await supabase.storage.from("evidencias").createSignedUrl(path, 300);
+    const { data: s } = await supabase.storage.from("evidencias").createSignedUrl(path, 30);
     if (s?.signedUrl) window.open(s.signedUrl, "_blank");
   }
   const estado = data.verificado

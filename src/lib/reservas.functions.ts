@@ -38,6 +38,11 @@ export const cancelarReserva = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+const ORIGENES_PERMITIDOS = [
+  "https://jam-buddies-learning-together.lovable.app",
+  "https://id-preview--e74998d4-3e02-4ef4-b041-3e4df088f7c1.lovable.app",
+];
+
 export const pagarReserva = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ id: z.string().uuid(), returnUrl: z.string().url(), environment: z.enum(["sandbox", "live"]) }).parse(i))
@@ -46,6 +51,7 @@ export const pagarReserva = createServerFn({ method: "POST" })
     if (error || !r) return { error: "Reserva no encontrada" };
     if (!puedePagar(r, context.userId)) return { error: "Esta reserva no está pendiente de pago" };
     const origin = new URL(data.returnUrl).origin;
+    if (!ORIGENES_PERMITIDOS.includes(origin) && !/^http:\/\/localhost(:\d+)?$/.test(origin)) return { error: "Dirección de retorno no permitida" };
     try {
       const stripe = createStripeClient(data.environment);
       const email = (context.claims as { email?: string }).email;
