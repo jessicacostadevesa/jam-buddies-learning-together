@@ -98,7 +98,7 @@ export const Route = createFileRoute("/_authenticated/perfil")({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="cassette-surface p-6">
-      <h2 className="text-xl font-bold">{title}</h2>
+      <h2 className="text-2xl">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -234,7 +234,7 @@ function PerfilPage() {
               </span>
             ))}
           </div>
-          <h1 className="mt-3 text-4xl font-extrabold">Tu perfil de músico</h1>
+          <h1 className="mt-3 text-4xl md:text-5xl">Tu perfil de músico</h1>
           <div
             className="mt-5 overflow-hidden rounded-full"
             role="progressbar"
@@ -265,7 +265,7 @@ function PerfilPage() {
           </p>
         </div>
 
-        <Section title="A1 · Sobre ti">
+        <Section title="1 · Sobre ti">
           <form id="student-profile" onSubmit={guardarDatos} className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <Label htmlFor="n">Nombre</Label>
@@ -309,7 +309,7 @@ function PerfilPage() {
           </form>
         </Section>
 
-        <Section title="A2 · Lo que tocas">
+        <Section title="2 · Lo que tocas">
           <div className="flex flex-wrap gap-2">
             {data.misInstrumentos.length === 0 && (
               <p className="text-sm text-muted-foreground">

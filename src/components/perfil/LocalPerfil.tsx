@@ -58,7 +58,7 @@ function Section({
 }) {
   return (
     <section className="cassette-surface p-6">
-      <h2 className="text-xl font-bold">{title}</h2>
+      <h2 className="text-2xl">{title}</h2>
       {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
       <div className="mt-4">{children}</div>
     </section>
@@ -204,7 +204,7 @@ export function LocalPerfil({ uid, perfil, estilos, misEstilos, refreshBase }: P
         <span className="rounded-full border border-border bg-secondary px-3 py-0.5 text-sm font-semibold">
           Local
         </span>
-        <h1 className="mt-3 text-4xl font-extrabold">La ficha de tu local</h1>
+        <h1 className="mt-3 text-4xl md:text-5xl">La ficha de tu local</h1>
         <p className="mt-1 text-muted-foreground">
           Es lo que verán las bandas y músicos que buscan dónde ensayar o tocar por primera vez.
         </p>

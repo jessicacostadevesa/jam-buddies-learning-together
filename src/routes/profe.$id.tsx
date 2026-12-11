@@ -5,6 +5,9 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { CassetteCard, tracks } from "@/components/Cassette";
 import { PedirClaseForm } from "@/components/PedirClaseForm";
 import { SpotifyPie } from "@/components/SpotifyPie";
+import { Favorito } from "@/components/Favorito";
+import { GaleriaPublica } from "@/components/Multimedia";
+import { HorarioPublico } from "@/components/Horario";
 import { profesQuery, precioHora, niveles, modalidades } from "@/lib/directory";
 export const Route = createFileRoute("/profe/$id")({
   loader: async ({ context, params }) => {
@@ -38,11 +41,11 @@ function ProfePage() {
   const p = data.find((x) => x.id === id);
   if (!p) return null;
   const track = p.esEscuela ? "escuelas" : "profes";
-  const details = [
+  const datos = [
     { title: "Para quién", text: p.niveles.map((n) => niveles[n]).join(" · ") },
     { title: "Dónde", text: p.modalidades.map((m) => modalidades[m]).join(" · ") },
-    { title: "Sobre sus clases", text: p.bio },
-    { title: "Experiencia", text: p.anios > 0 ? `${p.anios} años enseñando música` : "" },
+    { title: "Experiencia", text: p.anios > 0 ? `${p.anios} años enseñando` : "" },
+    { title: "Precio", text: precioHora(p.precio) },
   ].filter((d) => d.text);
   return (
     <div>
@@ -55,46 +58,59 @@ function ProfePage() {
               label={p.esEscuela ? "Escuela de música" : "Profe particular"}
               price={precioHora(p.precio)}
             >
-              <div className="flex flex-wrap items-center gap-5">
+              <div className="flex items-center gap-5">
                 <div
-                  className={`flex h-24 w-24 items-center justify-center border-[3px] font-display text-5xl ${tracks[track].tint} ${tracks[track].ring} ${p.esEscuela ? "rounded-[20px]" : "rounded-full"}`}
+                  className={`flex h-20 w-20 shrink-0 items-center justify-center border-[3px] font-display text-4xl ${tracks[track].tint} ${tracks[track].ring} ${p.esEscuela ? "rounded-[20px]" : "rounded-full"}`}
                 >
                   {p.nombre.charAt(0)}
                 </div>
-                <div className="min-w-0">
-                  <h1 className="break-words text-4xl">{p.nombre}</h1>
-                  <p className="mt-3 flex items-center gap-2 text-muted-foreground">
+                <div className="min-w-0 flex-1">
+                  <h1 className="break-words text-3xl md:text-4xl">{p.nombre}</h1>
+                  <p className="mt-2 flex items-center gap-2 text-muted-foreground">
                     <MapPin className="h-4 w-4" />
                     {[p.zona, p.ciudad].filter(Boolean).join(", ")}
                   </p>
                   {p.verificado && (
-                    <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-venue-tint px-3 py-1 text-sm">
+                    <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-venue-tint px-3 py-1 text-sm">
                       <BadgeCheck className="h-4 w-4" />
                       Verificada
                     </span>
                   )}
                 </div>
+                <Favorito
+                  tipo={p.esEscuela ? "escuela" : "profe"}
+                  id={p.id}
+                  nombre={p.nombre}
+                  className="ml-auto h-12 w-12"
+                />
               </div>
               {p.titular && (
-                <p className="cassette-quote mt-6 flex text-[17px] font-medium">{p.titular}</p>
+                <p className="cassette-quote mt-5 flex items-start text-lg font-medium">
+                  {p.titular}
+                </p>
               )}
             </CassetteCard>
-            <section className="py-10">
-              <h2 className="text-3xl">Cómo son sus clases</h2>
-              <ol className="mt-6 divide-y divide-dotted">
-                {details.map((d, i) => (
-                  <li key={d.title} className="flex gap-4 py-5">
-                    <span className="font-display text-3xl text-primary">0{i + 1}</span>
-                    <div>
-                      <h3 className="font-sans text-base font-semibold">{d.title}</h3>
-                      <p className="mt-2 whitespace-pre-wrap text-muted-foreground">{d.text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </section>
-            <section className="border-t border-dotted py-8">
-              <h2 className="text-3xl">Qué enseña y qué escucha</h2>
+            <dl className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+              {datos.map((d) => (
+                <div key={d.title} className="rounded-[18px] bg-card p-4 shadow-cassette">
+                  <dt className="text-xs font-bold uppercase text-muted-foreground">{d.title}</dt>
+                  <dd className="mt-1 text-lg font-semibold leading-snug">{d.text}</dd>
+                </div>
+              ))}
+            </dl>
+            <HorarioPublico ownerId={p.id} esEscuela={p.esEscuela} />
+            <GaleriaPublica
+              ownerId={p.id}
+              titulo={p.esEscuela ? "Fotos y vídeos de la escuela" : "Fotos y vídeos de sus clases"}
+            />
+            {p.bio && (
+              <section className="mt-10">
+                <h2 className="text-2xl md:text-3xl">Cómo son sus clases</h2>
+                <p className="mt-4 whitespace-pre-wrap text-lg leading-relaxed">{p.bio}</p>
+              </section>
+            )}
+            <section className="mt-10 border-t border-dotted pt-8">
+              <h2 className="text-2xl md:text-3xl">Qué enseña y qué escucha</h2>
               <div className="mt-5 flex flex-wrap gap-2">
                 {[...p.instrumentos, ...p.estilos].map((s) => (
                   <span key={s} className={`rounded-full px-4 py-2 text-sm ${tracks[track].tint}`}>
@@ -106,7 +122,26 @@ function ProfePage() {
             </section>
           </div>
           <aside className="lg:sticky lg:top-6">
-            <PedirClaseForm id={p.id} precio={p.precio} escuela={p.esEscuela} />
+            <PedirClaseForm id={p.id} nombre={p.nombre} precio={p.precio} escuela={p.esEscuela} />
+            <div className="mt-4 rounded-[24px] bg-muted p-6">
+              <h2 className="text-2xl">Cómo funciona</h2>
+              <ol className="mt-3 space-y-2 text-sm text-muted-foreground">
+                <li>
+                  <strong className="text-foreground">1. Pides la clase:</strong> eliges día, hora y
+                  duración. Aún no pagas nada.
+                </li>
+                <li>
+                  <strong className="text-foreground">
+                    2. {p.esEscuela ? "La escuela" : "El profe"} acepta o rechaza
+                  </strong>{" "}
+                  tu petición. Lo verás en «Mis reservas».
+                </li>
+                <li>
+                  <strong className="text-foreground">3. Pagas con tarjeta</strong> desde la web y
+                  la clase queda confirmada. Sin comisiones ni recargos.
+                </li>
+              </ol>
+            </div>
           </aside>
         </div>
       </main>

@@ -9,8 +9,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CassetteCard, FilterChip, TrackCode, tracks, type Track } from "@/components/Cassette";
 import { SpotifyPie } from "@/components/SpotifyPie";
+import { Favorito } from "@/components/Favorito";
+import { GaleriaPublica } from "@/components/Multimedia";
 import { DirectoryMap } from "@/components/DirectoryMap";
 import { ReservarDialog } from "@/components/ReservarDialog";
+import { BandaCard } from "@/components/BandaCard";
+import { NIVELES, useBandas, type Nivel } from "@/lib/bandas";
 import {
   profesQuery,
   localesQuery,
@@ -53,6 +57,23 @@ export const Route = createFileRoute("/explorar")({
   component: Explorar,
 });
 
+const subtitulo: Record<Track, string> = {
+  profes: "Clases particulares",
+  escuelas: "Clases en grupo",
+  bandas: "Busca o crea banda",
+  locales: "Ensayar y tocar",
+};
+const ayuda: Record<Track, string> = {
+  profes:
+    "Profes particulares que enseñan tocando. Abre su ficha, pide una clase y paga con tarjeta cuando te la acepten.",
+  escuelas:
+    "Escuelas de música moderna: clases en grupo, bandas de alumnos y conciertos. Pide información o una clase.",
+  locales:
+    "Salas de ensayo por horas y bares o salas con jams, open mics y conciertos. Míralos en lista o en el mapa.",
+  bandas:
+    "Bandas que buscan músicos. Mira qué instrumento y nivel necesitan, pide unirte y, si te aceptan, os pasamos el contacto. También puedes crear la tuya.",
+};
+
 function TeacherCard({ p, open, toggle }: { p: ProfePublico; open: boolean; toggle: () => void }) {
   const track = p.esEscuela ? "escuelas" : "profes";
   return (
@@ -71,7 +92,7 @@ function TeacherCard({ p, open, toggle }: { p: ProfePublico; open: boolean; togg
         >
           {p.nombre.charAt(0)}
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h2 className="break-words text-[26px] leading-tight">{p.nombre}</h2>
           <p className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
             <MapPin className="h-4 w-4 shrink-0" />
@@ -84,6 +105,12 @@ function TeacherCard({ p, open, toggle }: { p: ProfePublico; open: boolean; togg
             </span>
           )}
         </div>
+        <Favorito
+          tipo={p.esEscuela ? "escuela" : "profe"}
+          id={p.id}
+          nombre={p.nombre}
+          className="ml-auto"
+        />
       </div>
       {(p.titular || p.bio) && (
         <p className="cassette-quote mt-5 flex items-start text-[17px] font-medium leading-relaxed">
@@ -97,8 +124,14 @@ function TeacherCard({ p, open, toggle }: { p: ProfePublico; open: boolean; togg
           </span>
         ))}
       </div>
-      <Button variant="link" className="mt-4 px-0" aria-expanded={open} onClick={toggle}>
-        {open ? "Ver menos" : "Ver más"}
+      <SpotifyPie artistas={p.artistas} playlists={p.playlists} compacto />
+      <Button
+        variant="secondary"
+        className={`mt-5 w-full border-2 ${tracks[track].ring}`}
+        aria-expanded={open}
+        onClick={toggle}
+      >
+        {open ? "Ver menos" : "Ver más detalles"}
         {open ? <ChevronUp /> : <ChevronDown />}
       </Button>
       {open && (
@@ -127,7 +160,6 @@ function TeacherCard({ p, open, toggle }: { p: ProfePublico; open: boolean; togg
           </Button>
         </div>
       )}
-      <SpotifyPie artistas={p.artistas} playlists={p.playlists} />
     </CassetteCard>
   );
 }
@@ -135,6 +167,7 @@ function TeacherCard({ p, open, toggle }: { p: ProfePublico; open: boolean; togg
 function Explorar() {
   const search = Route.useSearch(),
     navigate = Route.useNavigate();
+  const { bandas: bandasTodas } = useBandas();
   const { data: profes } = useSuspenseQuery(profesQuery),
     { data: locales } = useSuspenseQuery(localesQuery);
   const [instrumento, setInstrumento] = useState(search.instrumento),
@@ -202,7 +235,14 @@ function Explorar() {
           : null,
     }))
     .sort((a, b) => (a.d ?? Infinity) - (b.d ?? Infinity));
-  const count = track === "bandas" ? 0 : track === "locales" ? venues.length : teachers.length;
+  const bandas = bandasTodas.filter(
+    (b) =>
+      matchesSearch([...b.buscan.map((x) => x.instrumento), ...b.estilos], search.instrumento) &&
+      matchesSearch([b.ciudad, b.zona], search.donde) &&
+      (!nivel || b.nivel === nivel),
+  );
+  const count =
+    track === "bandas" ? bandas.length : track === "locales" ? venues.length : teachers.length;
   const clear = () => {
     setInstrumento("");
     setDonde("");
@@ -218,53 +258,60 @@ function Explorar() {
       <main className="page-width py-10 md:py-14">
         <p className="handwritten">
           {track === "profes" || track === "escuelas"
-            ? "Cara A · empieza por una canción"
-            : "Cara B · mejor en compañía"}
+            ? "empieza por una canción"
+            : "mejor en compañía"}
         </p>
         <h1 className="mt-3 text-4xl md:text-5xl">¿Con quién quieres tocar?</h1>
+        <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{ayuda[track]}</p>
         <div
           role="tablist"
           aria-label="Qué buscas"
-          className="mt-8 flex flex-col gap-4 md:flex-row"
+          className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4"
         >
-          {[
-            ["profes", "escuelas"],
-            ["bandas", "locales"],
-          ].map((group, i) => (
-            <div
-              key={i}
-              className="flex flex-1 flex-wrap items-center gap-2 rounded-[24px] bg-muted p-3"
-            >
-              <span className="w-full px-2 text-xs font-bold">
-                CARA {i === 0 ? "A · APRENDER" : "B · TOCAR CON OTROS"}
-              </span>
-              {group.map((t) => {
-                const key = t as Track;
-                return (
-                  <Button
-                    role="tab"
-                    aria-selected={track === key}
-                    key={key}
-                    variant="ghost"
-                    onClick={() => choose(key)}
-                    className={`flex-1 justify-start ${track === key ? `${tracks[key].tint} border border-foreground` : ""}`}
-                  >
-                    <TrackCode track={key} />
-                    {tracks[key].name}
-                    <span className="ml-auto text-xs">
-                      {track === key
-                        ? count
-                        : key === "bandas"
-                          ? 0
-                          : key === "locales"
-                            ? locales.length
-                            : profes.filter((p) => p.esEscuela === (key === "escuelas")).length}
-                    </span>
-                  </Button>
-                );
-              })}
-            </div>
-          ))}
+          {(["profes", "escuelas", "bandas", "locales"] as Track[]).map((key) => {
+            const t = tracks[key];
+            const Icon = t.icon;
+            const activo = track === key;
+            const total =
+              key === "bandas"
+                ? bandasTodas.length
+                : activo
+                  ? count
+                  : key === "locales"
+                    ? locales.length
+                    : profes.filter((p) => p.esEscuela === (key === "escuelas")).length;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={activo}
+                onClick={() => choose(key)}
+                className={`group flex items-center gap-3 rounded-[20px] border-2 p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  activo
+                    ? `${t.tint} border-foreground shadow-cassette`
+                    : "border-border bg-card hover:-translate-y-0.5 hover:border-foreground"
+                }`}
+              >
+                <span
+                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${t.color}`}
+                >
+                  <Icon className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-lg font-semibold leading-tight">{t.name}</span>
+                  <span className="mt-0.5 hidden text-sm text-muted-foreground sm:block">
+                    {subtitulo[key]}
+                  </span>
+                </span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${activo ? "bg-background" : "bg-muted"}`}
+                >
+                  {total}
+                </span>
+              </button>
+            );
+          })}
         </div>
         <form
           onSubmit={(e) => {
@@ -315,6 +362,17 @@ function Explorar() {
           </p>
         )}
         <div className="mt-6 flex flex-wrap gap-2">
+          {track === "bandas" &&
+            ["inicial", "intermedio", "avanzado"].map((n) => (
+              <FilterChip
+                key={n}
+                track={track}
+                active={nivel === n}
+                onClick={() => setNivel(nivel === n ? "" : n)}
+              >
+                Nivel {NIVELES[n as Nivel].toLowerCase()}
+              </FilterChip>
+            ))}
           {(track === "profes" || track === "escuelas") && (
             <>
               {["inicial", "intermedio"].map((n) => (
@@ -370,6 +428,11 @@ function Explorar() {
           <p className="text-sm text-muted-foreground">
             {count} {count === 1 ? "resultado" : "resultados"} · {tracks[track].name}
           </p>
+          {track === "bandas" && (
+            <Button asChild variant="primary" size="sm">
+              <Link to="/crear-banda">Crear mi banda</Link>
+            </Button>
+          )}
           {track === "locales" && (
             <div className="flex rounded-full bg-muted p-1" aria-label="Vista de resultados">
               <Button
@@ -397,24 +460,22 @@ function Explorar() {
           <div className="py-16 text-center">
             <TrackCode track={track} />
             <h2 className="mt-5 text-3xl">
-              {track === "bandas" ? "Pronto podrás encontrar banda aquí" : "Silencio en la sala…"}
+              {track === "bandas" ? "Ninguna banda encaja con tu búsqueda" : "Silencio en la sala…"}
             </h2>
             <p className="mx-auto mt-4 max-w-md text-muted-foreground">
               {track === "bandas"
-                ? "Estamos preparando el match de bandas: te propondremos músicos de tu nivel, con tus gustos y cerca de ti. Completa tu perfil (instrumento, nivel, estilos, zona y horarios) y serás de los primeros en recibir propuestas. Mientras tanto, empieza con un profe."
+                ? "Prueba con otra zona u otro instrumento, o crea tu propia banda y busca a tu gente."
                 : "Prueba con otra zona o amplía tu búsqueda."}
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               {track === "bandas" && (
                 <Button asChild variant="primary">
-                  <Link to="/perfil">Completa tu perfil</Link>
+                  <Link to="/crear-banda">Crear mi banda</Link>
                 </Button>
               )}
-              {track !== "bandas" && (
-                <Button variant="secondary" onClick={clear}>
-                  Borrar filtros
-                </Button>
-              )}
+              <Button variant="secondary" onClick={clear}>
+                Borrar filtros
+              </Button>
               <Button
                 variant="secondary"
                 onClick={() => choose(track === "profes" ? "locales" : "profes")}
@@ -433,73 +494,80 @@ function Explorar() {
               />
             )}
             <div className="mt-6 grid gap-6 md:grid-cols-2">
-              {track === "locales"
-                ? venues.map(({ l, d }) => (
-                    <CassetteCard
-                      key={l.id}
-                      track="locales"
-                      label={l.tipos[0] || "Local"}
-                      price={precioHora(l.precio)}
-                    >
-                      <div className="flex items-start gap-4">
-                        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[20px] border-[3px] border-venue bg-venue-tint font-display text-3xl">
-                          {l.nombre.charAt(0)}
-                        </div>
-                        <div>
-                          <h2 className="break-words text-[26px]">{l.nombre}</h2>
-                          <p className="mt-2 text-sm text-muted-foreground">
-                            {l.ciudad}
-                            {d != null && ` · ${d.toFixed(1)} km`}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="mt-5 flex flex-wrap gap-2">
-                        {[...l.tipos, l.jams && "Jams", l.conciertos && "Conciertos"]
-                          .filter(Boolean)
-                          .map((t) => (
-                            <span
-                              key={String(t)}
-                              className="rounded-full bg-venue-tint px-3 py-1 text-xs"
-                            >
-                              {t}
-                            </span>
-                          ))}
-                      </div>
-                      <Button
-                        variant="link"
-                        className="mt-4 px-0"
-                        aria-expanded={opened === l.id}
-                        onClick={() => setOpened(opened === l.id ? null : l.id)}
+              {track === "bandas"
+                ? bandas.map((b) => <BandaCard key={b.id} b={b} />)
+                : track === "locales"
+                  ? venues.map(({ l, d }) => (
+                      <CassetteCard
+                        key={l.id}
+                        track="locales"
+                        label={l.tipos[0] || "Local"}
+                        price={precioHora(l.precio)}
                       >
-                        {opened === l.id ? "Ver menos" : "Ver más"}
-                        <ChevronDown />
-                      </Button>
-                      {opened === l.id && (
-                        <div className="mt-4 border-t border-dotted pt-4">
-                          <p className="mb-4 text-sm">
-                            {l.jams
-                              ? "01 · Organiza jams"
-                              : "01 · Consulta la disponibilidad con el local"}
-                            {l.conciertos && " · Organiza conciertos"}
-                          </p>
-                          <ReservarDialog
-                            anfitrionId={l.id}
-                            nombre={l.nombre}
-                            precio={l.precio}
-                            tipo="ensayo"
-                          />
+                        <div className="flex items-start gap-4">
+                          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[20px] border-[3px] border-venue bg-venue-tint font-display text-3xl">
+                            {l.nombre.charAt(0)}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <h2 className="break-words text-[26px] leading-tight">{l.nombre}</h2>
+                            <p className="mt-2 text-sm text-muted-foreground">
+                              {l.ciudad}
+                              {d != null && ` · ${d.toFixed(1)} km`}
+                            </p>
+                          </div>
+                          <Favorito tipo="local" id={l.id} nombre={l.nombre} />
                         </div>
-                      )}
-                    </CassetteCard>
-                  ))
-                : teachers.map((p) => (
-                    <TeacherCard
-                      key={p.id}
-                      p={p}
-                      open={opened === p.id}
-                      toggle={() => setOpened(opened === p.id ? null : p.id)}
-                    />
-                  ))}
+                        <div className="mt-5 flex flex-wrap gap-2">
+                          {[...l.tipos, l.jams && "Jams", l.conciertos && "Conciertos"]
+                            .filter(Boolean)
+                            .map((t) => (
+                              <span
+                                key={String(t)}
+                                className="rounded-full bg-venue-tint px-3 py-1 text-xs"
+                              >
+                                {t}
+                              </span>
+                            ))}
+                        </div>
+                        <Button
+                          variant="secondary"
+                          className="mt-5 w-full border-2 border-venue"
+                          aria-expanded={opened === l.id}
+                          onClick={() => setOpened(opened === l.id ? null : l.id)}
+                        >
+                          {opened === l.id ? "Ver menos" : "Ver más detalles"}
+                          {opened === l.id ? <ChevronUp /> : <ChevronDown />}
+                        </Button>
+                        {opened === l.id && (
+                          <div className="mt-4 border-t border-dotted pt-4">
+                            <GaleriaPublica
+                              ownerId={l.id}
+                              titulo="Fotos y vídeos"
+                              compacto
+                              esLocal
+                            />
+                            <p className="mb-4 text-sm">
+                              {l.jams ? "Organiza jams" : "Consulta la disponibilidad con el local"}
+                              {l.conciertos && " · Organiza conciertos"}
+                            </p>
+                            <ReservarDialog
+                              anfitrionId={l.id}
+                              nombre={l.nombre}
+                              precio={l.precio}
+                              tipo="ensayo"
+                            />
+                          </div>
+                        )}
+                      </CassetteCard>
+                    ))
+                  : teachers.map((p) => (
+                      <TeacherCard
+                        key={p.id}
+                        p={p}
+                        open={opened === p.id}
+                        toggle={() => setOpened(opened === p.id ? null : p.id)}
+                      />
+                    ))}
             </div>
           </div>
         )}

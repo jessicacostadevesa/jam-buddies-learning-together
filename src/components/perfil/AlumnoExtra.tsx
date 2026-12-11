@@ -102,7 +102,7 @@ export function AlumnoExtra({ uid }: { uid: string }) {
 
   return (
     <section className="cassette-surface p-6">
-      <h2 className="text-xl font-bold">B1 · Qué buscas</h2>
+      <h2 className="text-2xl">Qué buscas</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Con esto te recomendamos profes, compañeros de banda y locales que encajan contigo.
       </p>

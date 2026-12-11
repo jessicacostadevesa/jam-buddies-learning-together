@@ -157,6 +157,8 @@
     font-family: var(--font-display);
     font-weight: 400;
     letter-spacing: 0;
+    /* Shrikhand solo tiene un grosor: evita negritas "falsas" en títulos. */
+    font-synthesis: none;
   }
   button,
   a,
