@@ -20,6 +20,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           suspended?: boolean
           updated_at?: string
@@ -41,6 +42,7 @@ export type Database = {
           id: string
           target_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id: string
@@ -73,6 +75,7 @@ export type Database = {
           tiene_instrumento: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           busca?: string[]
           distancia_km?: number | null
@@ -116,6 +119,7 @@ export type Database = {
           id: string
           perfil_id: string
         }
+        ComputedFields: never
         Insert: {
           dia: Database["public"]["Enums"]["dia_semana"]
           franja: Database["public"]["Enums"]["franja_horaria"]
@@ -145,6 +149,7 @@ export type Database = {
           razon_social: string | null
           responsable: string | null
         }
+        ComputedFields: never
         Insert: {
           cif?: string | null
           perfil_id: string
@@ -187,6 +192,7 @@ export type Database = {
           updated_at: string
           web: string | null
         }
+        ComputedFields: never
         Insert: {
           anio_fundacion?: number | null
           clase_prueba?: boolean
@@ -244,6 +250,7 @@ export type Database = {
           nombre: string
           perfil_id: string
         }
+        ComputedFields: never
         Insert: {
           bio?: string | null
           created_at?: string
@@ -286,6 +293,7 @@ export type Database = {
           precio: number | null
           publico: Database["public"]["Enums"]["publico_edad"] | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           descripcion?: string | null
@@ -338,6 +346,7 @@ export type Database = {
           id: number
           nombre: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           nombre: string
@@ -360,6 +369,7 @@ export type Database = {
           nota: string | null
           perfil_id: string
         }
+        ComputedFields: never
         Insert: {
           disponible?: boolean
           fecha_fin: string
@@ -400,6 +410,7 @@ export type Database = {
           id: string
           perfil_id: string
         }
+        ComputedFields: never
         Insert: {
           dia: Database["public"]["Enums"]["dia_semana"]
           hora_fin: string
@@ -429,6 +440,7 @@ export type Database = {
           id: number
           nombre: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           nombre: string
@@ -446,6 +458,7 @@ export type Database = {
           razon_social: string | null
           responsable: string | null
         }
+        ComputedFields: never
         Insert: {
           cif?: string | null
           perfil_id: string
@@ -495,6 +508,7 @@ export type Database = {
           updated_at: string
           web: string | null
         }
+        ComputedFields: never
         Insert: {
           accesible?: boolean
           aforo?: number | null
@@ -562,6 +576,7 @@ export type Database = {
           estilo_id: number
           perfil_id: string
         }
+        ComputedFields: never
         Insert: {
           estilo_id: number
           perfil_id: string
@@ -595,6 +610,7 @@ export type Database = {
           nivel: Database["public"]["Enums"]["nivel_musical"]
           perfil_id: string
         }
+        ComputedFields: never
         Insert: {
           anios_tocando?: number
           id?: string
@@ -634,6 +650,7 @@ export type Database = {
           perfil_id: string
           spotify_id: string
         }
+        ComputedFields: never
         Insert: {
           ejemplo?: boolean
           imagen_url?: string | null
@@ -667,6 +684,7 @@ export type Database = {
           spotify_id: string
           total_canciones: number | null
         }
+        ComputedFields: never
         Insert: {
           ejemplo?: boolean
           imagen_url?: string | null
@@ -704,6 +722,7 @@ export type Database = {
           updated_at: string
           zona: string | null
         }
+        ComputedFields: never
         Insert: {
           bio?: string | null
           ciudad?: string | null
@@ -742,6 +761,7 @@ export type Database = {
           titular: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           anios_ensenando?: number
           es_escuela?: boolean
@@ -792,6 +812,7 @@ export type Database = {
           titulo: string
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -826,6 +847,7 @@ export type Database = {
           verificado: boolean
           verificado_at: string | null
         }
+        ComputedFields: never
         Insert: {
           perfil_id: string
           verificado?: boolean
@@ -866,6 +888,7 @@ export type Database = {
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           alumno_id: string
           alumno_nombre: string
@@ -929,6 +952,7 @@ export type Database = {
           user_id: string
           verifier: string
         }
+        ComputedFields: never
         Insert: {
           expires_at: string
           redirect_uri: string
@@ -951,6 +975,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -977,9 +1002,12 @@ export type Database = {
         Returns: undefined
       }
       cancelar_reserva: { Args: { _id: string }; Returns: undefined }
-      current_account_active: { Args: never; Returns: boolean }
+      current_account_active: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       directorio_locales_publico: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           ciudad: string
           conciertos: boolean
@@ -993,7 +1021,7 @@ export type Database = {
         }[]
       }
       directorio_profes_publico: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           anios: number
           artistas: Json
