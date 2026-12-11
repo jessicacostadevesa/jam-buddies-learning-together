@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
+import { GraduationCap, MapPin, School, Users, type LucideIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { adminAccess } from "@/lib/admin.functions";
@@ -10,6 +11,7 @@ import { cn } from "@/lib/utils";
 export const tracks = {
   profes: {
     code: "A1",
+    icon: GraduationCap as LucideIcon,
     name: "Profes",
     color: "bg-teacher",
     tint: "bg-teacher-tint",
@@ -17,6 +19,7 @@ export const tracks = {
   },
   escuelas: {
     code: "A2",
+    icon: School as LucideIcon,
     name: "Escuelas",
     color: "bg-school",
     tint: "bg-school-tint",
@@ -24,6 +27,7 @@ export const tracks = {
   },
   bandas: {
     code: "B1",
+    icon: Users as LucideIcon,
     name: "Bandas",
     color: "bg-band",
     tint: "bg-band-tint",
@@ -31,6 +35,7 @@ export const tracks = {
   },
   locales: {
     code: "B2",
+    icon: MapPin as LucideIcon,
     name: "Locales",
     color: "bg-venue",
     tint: "bg-venue-tint",
@@ -61,6 +66,7 @@ export function CassetteLogo({ className }: { className?: string }) {
   );
 }
 export function TrackCode({ track }: { track: Track }) {
+  const Icon = tracks[track].icon;
   return (
     <span
       className={cn(
@@ -68,7 +74,7 @@ export function TrackCode({ track }: { track: Track }) {
         tracks[track].color,
       )}
     >
-      {tracks[track].code}
+      <Icon aria-hidden="true" className="h-5 w-5" />
     </span>
   );
 }
@@ -127,9 +133,7 @@ export function CassetteCard({
           tracks[track].color,
         )}
       >
-        <span className="text-xs font-bold uppercase">
-          {tracks[track].code} · {label}
-        </span>
+        <span className="text-xs font-bold uppercase">{label}</span>
         {price && (
           <span className="rounded-full bg-background px-3 py-1 text-sm font-semibold">
             {price}
@@ -162,9 +166,7 @@ export function SiteFooter() {
           <CassetteLogo />
           ¿tocamos?
         </Link>
-        <p className={hasNote ? "text-sm text-muted-foreground" : "font-hand text-2xl"}>
-          hecho por y para músicos que empiezan
-        </p>
+        <p className="text-sm text-muted-foreground">hecho por y para músicos que empiezan</p>
         {admin?.allowed && (
           <Button asChild variant="link" className="text-sm">
             <Link to="/admin">Administración</Link>

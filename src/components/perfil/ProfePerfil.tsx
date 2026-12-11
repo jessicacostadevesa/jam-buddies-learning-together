@@ -72,7 +72,7 @@ function Section({
 }) {
   return (
     <section className="cassette-surface p-6">
-      <h2 className="text-xl font-bold">{title}</h2>
+      <h2 className="text-2xl">{title}</h2>
       {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
       <div className="mt-4">{children}</div>
     </section>
@@ -361,7 +361,7 @@ export function ProfePerfil(b: Base) {
             Ver cómo te ven
           </Link>
         </Button>
-        <h1 className="mt-3 text-4xl font-extrabold">
+        <h1 className="mt-3 text-4xl md:text-5xl">
           {esc ? "La ficha de tu escuela" : "Tu ficha de profe"}
         </h1>
         <p className="mt-1 text-muted-foreground">

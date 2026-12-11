@@ -56,7 +56,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
       <SiteHeader />
       <main className="mx-auto max-w-6xl px-5 py-16">
         <ShieldCheck className="mb-4 h-10 w-10 text-primary" />
-        <h1 className="text-3xl font-bold">Administración no disponible</h1>
+        <h1 className="text-3xl">Administración no disponible</h1>
         <p className="mt-3 text-muted-foreground">
           Esta página está reservada a administradores con una cuenta activa.
         </p>
@@ -134,7 +134,7 @@ function AdminPage() {
               <ShieldCheck className="h-5 w-5" />
               Acceso interno
             </div>
-            <h1 className="text-4xl font-extrabold">Administración</h1>
+            <h1 className="text-4xl md:text-5xl">Administración</h1>
           </div>
           <Button variant="outline" onClick={refresh} aria-label="Actualizar datos">
             <RefreshCw className="h-4 w-4" />
@@ -161,7 +161,7 @@ function AdminPage() {
                 <Icon className="h-4 w-4" />
                 {label}
               </div>
-              <div className="mt-2 font-display text-3xl font-bold">{number}</div>
+              <div className="mt-2 font-display text-3xl">{number}</div>
             </div>
           ))}
         </div>
@@ -312,7 +312,7 @@ function AdminPage() {
                 <section key={t.perfil_id} className="py-6 first:pt-0">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                      <h2 className="text-xl font-bold">{t.name}</h2>
+                      <h2 className="text-2xl">{t.name}</h2>
                       <p className="mt-1 text-sm text-muted-foreground">{t.titular}</p>
                       <p className="mt-2 text-sm font-semibold text-foreground">
                         {t.verified ? "Verificado" : "Sin verificar"}
@@ -379,7 +379,7 @@ function AdminPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               {data.venues.map((v) => (
                 <article key={v.perfil_id} className="rounded-lg border border-border bg-card p-5">
-                  <h2 className="text-xl font-bold">{v.name}</h2>
+                  <h2 className="text-2xl">{v.name}</h2>
                   <p className="mt-2 text-sm text-muted-foreground">
                     {v.direccion || "Sin dirección"}
                   </p>

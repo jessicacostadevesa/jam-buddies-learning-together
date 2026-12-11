@@ -12,14 +12,19 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ComoFuncionaRouteImport } from './routes/como-funciona'
+import { Route as CrearBandaRouteImport } from './routes/crear-banda'
 import { Route as ExplorarRouteImport } from './routes/explorar'
 import { Route as LocalesRouteImport } from './routes/locales'
+import { Route as MiEspacioRouteImport } from './routes/mi-espacio'
+import { Route as MisBandasRouteImport } from './routes/mis-bandas'
 import { Route as ParaProfesRouteImport } from './routes/para-profes'
 import { Route as ProfesRouteImport } from './routes/profes'
 import { Route as SpotifyCallbackRouteImport } from './routes/spotify-callback'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
 import { Route as AuthenticatedReservasRouteImport } from './routes/_authenticated/reservas'
+import { Route as BandaIdRouteImport } from './routes/banda.$id'
 import { Route as ProfeIdRouteImport } from './routes/profe.$id'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 
@@ -37,6 +42,16 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ComoFuncionaRoute = ComoFuncionaRouteImport.update({
+  id: '/como-funciona',
+  path: '/como-funciona',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CrearBandaRoute = CrearBandaRouteImport.update({
+  id: '/crear-banda',
+  path: '/crear-banda',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExplorarRoute = ExplorarRouteImport.update({
   id: '/explorar',
   path: '/explorar',
@@ -45,6 +60,16 @@ const ExplorarRoute = ExplorarRouteImport.update({
 const LocalesRoute = LocalesRouteImport.update({
   id: '/locales',
   path: '/locales',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MiEspacioRoute = MiEspacioRouteImport.update({
+  id: '/mi-espacio',
+  path: '/mi-espacio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MisBandasRoute = MisBandasRouteImport.update({
+  id: '/mis-bandas',
+  path: '/mis-bandas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ParaProfesRoute = ParaProfesRouteImport.update({
@@ -77,6 +102,11 @@ const AuthenticatedReservasRoute = AuthenticatedReservasRouteImport.update({
   path: '/reservas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const BandaIdRoute = BandaIdRouteImport.update({
+  id: '/banda/$id',
+  path: '/banda/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfeIdRoute = ProfeIdRouteImport.update({
   id: '/profe/$id',
   path: '/profe/$id',
@@ -92,28 +122,38 @@ const ApiPublicPaymentsWebhookRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/como-funciona': typeof ComoFuncionaRoute
+  '/crear-banda': typeof CrearBandaRoute
   '/explorar': typeof ExplorarRoute
   '/locales': typeof LocalesRoute
+  '/mi-espacio': typeof MiEspacioRoute
+  '/mis-bandas': typeof MisBandasRoute
   '/para-profes': typeof ParaProfesRoute
   '/profes': typeof ProfesRoute
   '/spotify-callback': typeof SpotifyCallbackRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/reservas': typeof AuthenticatedReservasRoute
+  '/banda/$id': typeof BandaIdRoute
   '/profe/$id': typeof ProfeIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/como-funciona': typeof ComoFuncionaRoute
+  '/crear-banda': typeof CrearBandaRoute
   '/explorar': typeof ExplorarRoute
   '/locales': typeof LocalesRoute
+  '/mi-espacio': typeof MiEspacioRoute
+  '/mis-bandas': typeof MisBandasRoute
   '/para-profes': typeof ParaProfesRoute
   '/profes': typeof ProfesRoute
   '/spotify-callback': typeof SpotifyCallbackRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/perfil': typeof AuthenticatedPerfilRoute
   '/reservas': typeof AuthenticatedReservasRoute
+  '/banda/$id': typeof BandaIdRoute
   '/profe/$id': typeof ProfeIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
@@ -122,14 +162,19 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/como-funciona': typeof ComoFuncionaRoute
+  '/crear-banda': typeof CrearBandaRoute
   '/explorar': typeof ExplorarRoute
   '/locales': typeof LocalesRoute
+  '/mi-espacio': typeof MiEspacioRoute
+  '/mis-bandas': typeof MisBandasRoute
   '/para-profes': typeof ParaProfesRoute
   '/profes': typeof ProfesRoute
   '/spotify-callback': typeof SpotifyCallbackRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/_authenticated/reservas': typeof AuthenticatedReservasRoute
+  '/banda/$id': typeof BandaIdRoute
   '/profe/$id': typeof ProfeIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
@@ -138,28 +183,38 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/como-funciona'
+    | '/crear-banda'
     | '/explorar'
     | '/locales'
+    | '/mi-espacio'
+    | '/mis-bandas'
     | '/para-profes'
     | '/profes'
     | '/spotify-callback'
     | '/admin'
     | '/perfil'
     | '/reservas'
+    | '/banda/$id'
     | '/profe/$id'
     | '/api/public/payments/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/como-funciona'
+    | '/crear-banda'
     | '/explorar'
     | '/locales'
+    | '/mi-espacio'
+    | '/mis-bandas'
     | '/para-profes'
     | '/profes'
     | '/spotify-callback'
     | '/admin'
     | '/perfil'
     | '/reservas'
+    | '/banda/$id'
     | '/profe/$id'
     | '/api/public/payments/webhook'
   id:
@@ -167,14 +222,19 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/como-funciona'
+    | '/crear-banda'
     | '/explorar'
     | '/locales'
+    | '/mi-espacio'
+    | '/mis-bandas'
     | '/para-profes'
     | '/profes'
     | '/spotify-callback'
     | '/_authenticated/admin'
     | '/_authenticated/perfil'
     | '/_authenticated/reservas'
+    | '/banda/$id'
     | '/profe/$id'
     | '/api/public/payments/webhook'
   fileRoutesById: FileRoutesById
@@ -183,11 +243,16 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ComoFuncionaRoute: typeof ComoFuncionaRoute
+  CrearBandaRoute: typeof CrearBandaRoute
   ExplorarRoute: typeof ExplorarRoute
   LocalesRoute: typeof LocalesRoute
+  MiEspacioRoute: typeof MiEspacioRoute
+  MisBandasRoute: typeof MisBandasRoute
   ParaProfesRoute: typeof ParaProfesRoute
   ProfesRoute: typeof ProfesRoute
   SpotifyCallbackRoute: typeof SpotifyCallbackRoute
+  BandaIdRoute: typeof BandaIdRoute
   ProfeIdRoute: typeof ProfeIdRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
 }
@@ -215,6 +280,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/como-funciona': {
+      id: '/como-funciona'
+      path: '/como-funciona'
+      fullPath: '/como-funciona'
+      preLoaderRoute: typeof ComoFuncionaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/crear-banda': {
+      id: '/crear-banda'
+      path: '/crear-banda'
+      fullPath: '/crear-banda'
+      preLoaderRoute: typeof CrearBandaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/explorar': {
       id: '/explorar'
       path: '/explorar'
@@ -227,6 +306,20 @@ declare module '@tanstack/react-router' {
       path: '/locales'
       fullPath: '/locales'
       preLoaderRoute: typeof LocalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mi-espacio': {
+      id: '/mi-espacio'
+      path: '/mi-espacio'
+      fullPath: '/mi-espacio'
+      preLoaderRoute: typeof MiEspacioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mis-bandas': {
+      id: '/mis-bandas'
+      path: '/mis-bandas'
+      fullPath: '/mis-bandas'
+      preLoaderRoute: typeof MisBandasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/para-profes': {
@@ -271,6 +364,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReservasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/banda/$id': {
+      id: '/banda/$id'
+      path: '/banda/$id'
+      fullPath: '/banda/$id'
+      preLoaderRoute: typeof BandaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profe/$id': {
       id: '/profe/$id'
       path: '/profe/$id'
@@ -307,11 +407,16 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ComoFuncionaRoute: ComoFuncionaRoute,
+  CrearBandaRoute: CrearBandaRoute,
   ExplorarRoute: ExplorarRoute,
   LocalesRoute: LocalesRoute,
+  MiEspacioRoute: MiEspacioRoute,
+  MisBandasRoute: MisBandasRoute,
   ParaProfesRoute: ParaProfesRoute,
   ProfesRoute: ProfesRoute,
   SpotifyCallbackRoute: SpotifyCallbackRoute,
+  BandaIdRoute: BandaIdRoute,
   ProfeIdRoute: ProfeIdRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
 }

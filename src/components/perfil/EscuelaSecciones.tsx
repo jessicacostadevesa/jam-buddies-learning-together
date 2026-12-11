@@ -65,7 +65,7 @@ function Section({
 }) {
   return (
     <section className="cassette-surface p-6">
-      <h2 className="text-xl font-bold">{title}</h2>
+      <h2 className="text-2xl">{title}</h2>
       {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
       <div className="mt-4">{children}</div>
     </section>
