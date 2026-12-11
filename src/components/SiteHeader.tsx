@@ -143,20 +143,36 @@ export function SiteHeader() {
                   </DropdownMenuItem>
                 );
               })}
+              {!account?.professional && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild className="rounded-[14px] p-3">
+                    <Link to="/para-profes">
+                      <span className="flex flex-col">
+                        <span className="font-semibold">¿Das clases o tienes un local?</span>
+                        <span className="text-xs text-muted-foreground">
+                          Crea tu ficha gratis y sin comisiones →
+                        </span>
+                      </span>
+                    </Link>
+                  </DropdownMenuItem>
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
           <Link to="/como-funciona" className={navLink}>
             Cómo funciona
           </Link>
-          <Link to="/" hash="preguntas" className={cn(navLink, "hidden sm:inline-flex")}>
+          <Link to="/" hash="preguntas" className={cn(navLink, "hidden sm:inline-flex md:hidden lg:inline-flex")}>
             Preguntas
           </Link>
         </nav>
 
         <div className="flex items-center gap-2">
           {!account?.professional && (
-            <Link to="/para-profes" className={cn(navLink, "hidden lg:inline-flex")}>
-              Para profes y locales
+            <Link to="/para-profes" className={cn(navLink, "hidden md:inline-flex")}>
+              <span className="lg:hidden">Para profes</span>
+              <span className="hidden lg:inline">Para profes y locales</span>
             </Link>
           )}
           {signedIn ? (
