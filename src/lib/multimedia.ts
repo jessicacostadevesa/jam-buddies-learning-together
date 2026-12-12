@@ -6,7 +6,6 @@
  * Los vídeos también se pueden añadir con un enlace de YouTube o Vimeo.
  */
 import { useEffect, useState } from "react";
-import ejemploClase from "@/assets/hero-jam.jpg";
 
 export type Categoria = "presentacion" | "clases" | "espacio" | "actuaciones" | "otro";
 
@@ -55,44 +54,7 @@ export type Medio = {
 export const LIMITE_FOTO_MB = 10;
 export const LIMITE_VIDEO_MB = 100;
 
-const EJEMPLOS: Record<string, Omit<Medio, "ownerId">[]> = {
-  "demo-profe-lucia": [
-    {
-      id: "ej-lucia-1",
-      tipo: "foto",
-      titulo: "Ensayo con alumnos del grupo de los jueves",
-      categoria: "clases",
-      presentacion: false,
-      creado: "2026-11-20T10:00:00.000Z",
-      ejemplo: true,
-      url: ejemploClase,
-    },
-  ],
-  "demo-escuela-garaje": [
-    {
-      id: "ej-garaje-1",
-      tipo: "foto",
-      titulo: "Combo de rock en la sala grande",
-      categoria: "clases",
-      presentacion: false,
-      creado: "2026-11-20T10:00:00.000Z",
-      ejemplo: true,
-      url: ejemploClase,
-    },
-  ],
-  "demo-local-sotano": [
-    {
-      id: "ej-sotano-1",
-      tipo: "foto",
-      titulo: "Sala A, con batería completa",
-      categoria: "espacio",
-      presentacion: false,
-      creado: "2026-11-20T10:00:00.000Z",
-      ejemplo: true,
-      url: ejemploClase,
-    },
-  ],
-};
+// Los perfiles de prueba se entregan sin fotos ni vídeos preinstalados.
 
 // ---------- IndexedDB mínima ----------
 const DB = "tocamos-multimedia";
@@ -123,8 +85,7 @@ async function listar(ownerId: string): Promise<Medio[]> {
   const guardados = await tx<Medio[]>("readonly", (s) => s.index("ownerId").getAll(ownerId)).catch(
     () => [] as Medio[],
   );
-  const ejemplos = (EJEMPLOS[ownerId] ?? []).map((m) => ({ ...m, ownerId }));
-  return [...guardados, ...ejemplos].sort(
+  return guardados.sort(
     (a, b) => Number(b.presentacion) - Number(a.presentacion) || b.creado.localeCompare(a.creado),
   );
 }

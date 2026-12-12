@@ -6,8 +6,9 @@
  * navegador (localStorage). Cuando existan las tablas, este archivo es el único que habría que
  * cambiar para leer y escribir en la base de datos.
  */
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { abrirConversacion } from "@/lib/espacio";
+import { supabase } from "@/integrations/supabase/client";
 
 export type Nivel = "inicial" | "intermedio" | "avanzado";
 export type Dia = "lunes" | "martes" | "miercoles" | "jueves" | "viernes" | "sabado" | "domingo";
@@ -190,59 +191,28 @@ export const demoBandas: Banda[] = [
     creadorNombre: "Escuela El Garaje",
     contacto: "garaje.demo@ejemplo.test",
   }),
-  demo({
-    id: "demo-banda-mar-de-fondo",
-    nombre: "Mar de Fondo (demo)",
-    descripcion:
-      "Componemos nuestras propias canciones entre el indie y el folk. Queremos grabar una maqueta y tocar en salas pequeñas de Valencia.",
-    ciudad: "Valencia",
-    zona: "Benimaclet",
-    estilos: ["Indie", "Folk"],
-    referentes: ["Love of Lesbian", "Mumford & Sons", "Zahara"],
-    nivel: "avanzado",
-    miembros: 4,
-    cubiertos: ["Voz", "Guitarra acústica", "Bajo eléctrico", "Batería"],
-    buscan: [{ instrumento: "Violín", nivel: "intermedio" }],
-    objetivos: ["Componer temas propios", "Grabar una maqueta"],
-    repertorio: "propios",
-    local: true,
-    edad: "Todas las edades",
-    disponibilidad: [
-      { dia: "jueves", franja: "noche" },
-      { dia: "domingo", franja: "tarde" },
-    ],
-    estado: "abierta",
-    creadorNombre: "Nacho",
-    contacto: "mardefondo.demo@ejemplo.test",
-  }),
-  demo({
-    id: "demo-banda-skandalo",
-    nombre: "Skándalo (demo)",
-    descripcion:
-      "Banda de ska y reggae con ganas de fiesta. Ya tenemos sección rítmica y voz; nos falta vientos para completar el sonido.",
-    ciudad: "Sevilla",
-    zona: "Alameda",
-    estilos: ["Ska", "Reggae", "Punk"],
-    referentes: ["Ska-P", "Bob Marley", "Desakato"],
-    nivel: "intermedio",
-    miembros: 5,
-    cubiertos: ["Voz", "Guitarra eléctrica", "Bajo eléctrico", "Batería", "Teclado"],
-    buscan: [
-      { instrumento: "Saxofón", nivel: "intermedio" },
-      { instrumento: "Trompeta", nivel: "inicial" },
-    ],
-    objetivos: ["Tocar en directo", "Pasarlo bien sin presión"],
-    repertorio: "ambos",
-    local: false,
-    edad: "18-30",
-    disponibilidad: [{ dia: "sabado", franja: "tarde" }],
-    estado: "abierta",
-    creadorNombre: "Rocío",
-    contacto: "skandalo.demo@ejemplo.test",
-  }),
+
 ];
 
 // ---------- Almacenamiento en el navegador ----------
+
+export const RESPONSABLE_BANDA_PRUEBA = "68a4574b-3f4e-4077-bebc-344e06f3de8c";
+export const bandaPrueba: Banda = {
+  id: "banda-prueba-encuentro",
+  nombre: "Encuentro · Prueba",
+  descripcion: "Proyecto ficticio de tres músicos amateurs. Preparamos versiones adaptadas a nuestro nivel y un primer concierto, con ensayos tranquilos y objetivos compartidos.",
+  ciudad: "Madrid", zona: "Usera", estilos: ["Pop", "Indie", "Soul"],
+  referentes: ["Vetusta Morla", "The Strokes", "Amy Winehouse"],
+  nivel: "intermedio", miembros: 3,
+  cubiertos: ["Voz", "Guitarra eléctrica", "Bajo eléctrico"],
+  buscan: [{ instrumento: "Batería", nivel: "inicial" }, { instrumento: "Teclado", nivel: "intermedio" }],
+  objetivos: ["Pasarlo bien sin presión", "Tocar en directo", "Aprender tocando en grupo"],
+  repertorio: "versiones", local: true, edad: "Todas las edades",
+  disponibilidad: [{ dia: "martes", franja: "tarde" }, { dia: "sabado", franja: "manana" }],
+  estado: "abierta", creadorId: RESPONSABLE_BANDA_PRUEBA,
+  creadorNombre: "Alex Rivera · Prueba banda", contacto: "prueba.banda.tocamos@example.com",
+  creada: "2026-12-12T06:37:00.000Z",
+};
 
 const KEY_BANDAS = "tocamos:bandas";
 const KEY_PETICIONES = "tocamos:peticiones-banda";
@@ -289,7 +259,22 @@ function instantanea() {
 
 /** Bandas (las creadas en este navegador primero, luego las de ejemplo) y peticiones. */
 export function useBandas(): { bandas: Banda[]; peticiones: PeticionBanda[] } {
+  useEffect(() => {
+    let activo = true;
+    void supabase.auth.getUser().then(({ data }) => {
+      if (activo && data.user) prepararBandaPrueba(data.user.id);
+    }).catch(() => { /* Sin sesión: solo se muestran los ejemplos públicos. */ });
+    return () => { activo = false; };
+  }, []);
   return useSyncExternalStore(suscribir, instantanea, () => vacio);
+}
+
+/** Solo instala el proyecto local cuando entra su cuenta responsable; no modifica otras bandas. */
+export function prepararBandaPrueba(usuarioId: string) {
+  if (usuarioId !== RESPONSABLE_BANDA_PRUEBA) return;
+  const actuales = leer<Banda>(KEY_BANDAS);
+  if (actuales.some((b) => b.id === bandaPrueba.id)) return;
+  escribir(KEY_BANDAS, [bandaPrueba, ...actuales]);
 }
 
 const nuevoId = (p: string) =>

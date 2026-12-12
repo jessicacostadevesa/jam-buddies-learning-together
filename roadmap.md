@@ -19,3 +19,9 @@
 - [ ] Rediseño: mostrar horarios, fotos, clase de prueba y formatos de escuela cuando existan en la información pública (requiere un cambio autorizado fuera del alcance visual)
 - [ ] Verificar mapa en dominio autorizado por Google Maps (la vista previa local no está autorizada)
 - [ ] Revisar dos comprobaciones de privacidad previas al rediseño: permiso anónimo de tabla reservas bloqueado por RLS y recuento de políticas desactualizado (sin cambios de seguridad autorizados en esta fase)
+
+## Perfiles de prueba
+- [x] Dejar tres demos completos de profe, escuela, banda y local, sin vídeos ni fotos
+- [x] Completar una cuenta de prueba de profe, escuela y local
+- [x] Preparar cuenta responsable y banda de prueba solo en este navegador, confirmado por la usuaria
+- [x] Comprobar acceso y lectura de fichas y cantidad de ejemplos

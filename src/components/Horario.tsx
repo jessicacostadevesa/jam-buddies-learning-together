@@ -154,7 +154,7 @@ export function HorarioPublico({ ownerId, esEscuela }: { ownerId: string; esEscu
           y hora al pedir la clase.
         </p>
       ) : (
-        <div className="mt-5 grid gap-6">
+        <div className="mt-5 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
           {h.fijas.length > 0 && (
             <div>
               <h3 className="font-sans text-lg font-semibold">

@@ -9,6 +9,7 @@ import { Favorito } from "@/components/Favorito";
 import { GaleriaPublica } from "@/components/Multimedia";
 import { HorarioPublico } from "@/components/Horario";
 import { profesQuery, precioHora, niveles, modalidades } from "@/lib/directory";
+import { fichasDocentesEjemplo } from "@/lib/perfiles-ejemplo";
 export const Route = createFileRoute("/profe/$id")({
   loader: async ({ context, params }) => {
     const rows = await context.queryClient.ensureQueryData(profesQuery);
@@ -41,6 +42,7 @@ function ProfePage() {
   const p = data.find((x) => x.id === id);
   if (!p) return null;
   const track = p.esEscuela ? "escuelas" : "profes";
+  const ejemplo = fichasDocentesEjemplo.find((f) => f.id === p.id);
   const datos = [
     { title: "Para quién", text: p.niveles.map((n) => niveles[n]).join(" · ") },
     { title: "Dónde", text: p.modalidades.map((m) => modalidades[m]).join(" · ") },
@@ -107,6 +109,13 @@ function ProfePage() {
               <section className="mt-10">
                 <h2 className="text-2xl md:text-3xl">Cómo son sus clases</h2>
                 <p className="mt-4 whitespace-pre-wrap text-lg leading-relaxed">{p.bio}</p>
+              </section>
+            )}
+            {ejemplo && (
+              <section className="mt-10 space-y-6">
+                <div><h2 className="text-2xl">Metodología</h2><p className="mt-3 leading-relaxed">{ejemplo.docente.metodologia}</p></div>
+                <div><h2 className="text-2xl">Trayectoria y formación</h2><p className="mt-3 leading-relaxed">{ejemplo.docente.experiencia}</p><p className="mt-2 leading-relaxed">{ejemplo.docente.formacion}</p></div>
+                {ejemplo.escuela && <><div><h2 className="text-2xl">Programas</h2><ul className="mt-3 space-y-3">{ejemplo.escuela.programas.map((programa) => <li key={programa.nombre}><h3 className="text-lg">{programa.nombre}</h3><p>{programa.descripcion}</p><p className="text-sm text-muted-foreground">{programa.duracion} · {programa.precio}€/{programa.periodo_precio} · {programa.plazas} plazas</p></li>)}</ul></div><div><h2 className="text-2xl">Equipo</h2><ul className="mt-3 space-y-3">{ejemplo.escuela.equipo.map((persona) => <li key={persona.nombre}><h3 className="text-lg">{persona.nombre}</h3><p>{persona.especialidad} · {persona.bio}</p></li>)}</ul></div><div><h2 className="text-2xl">Instalaciones y servicios</h2><p className="mt-3">{ejemplo.escuela.detalles.instalaciones}</p><p className="mt-2">{ejemplo.escuela.detalles.servicios?.join(" · ")}</p><p className="mt-2 text-sm text-muted-foreground">{ejemplo.escuela.detalles.horario_atencion}</p></div></>}
               </section>
             )}
             <section className="mt-10 border-t border-dotted pt-8">
